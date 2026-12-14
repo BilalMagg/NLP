@@ -153,6 +153,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         level=getattr(logging, args.log_level or settings.log_level, logging.INFO),
         format="%(levelname)s %(name)s: %(message)s",
     )
+    # Avoid logging outbound URLs/headers that could contain credentials.
+    for noisy in ("httpx", "httpcore"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
 
     try:
         results = _run(args, settings)

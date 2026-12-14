@@ -24,10 +24,16 @@ def _client(handler) -> httpx.Client:
 
 
 def test_gemini_batch_and_query_parsing() -> None:
-    calls: list[tuple[str, str | None]] = []
+    calls: list[tuple[str, str | None, str | None]] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        calls.append((request.url.path, request.url.params.get("key")))
+        calls.append(
+            (
+                request.url.path,
+                request.headers.get("x-goog-api-key"),
+                request.url.params.get("key"),
+            )
+        )
         if request.url.path.endswith(":batchEmbedContents"):
             payload = json.loads(request.content)
             count = len(payload["requests"])
@@ -61,7 +67,9 @@ def test_gemini_batch_and_query_parsing() -> None:
     assert {
         call[0] for call in calls if "batch" in call[0]
     } == {"/v1beta/models/gemini-embedding-001:batchEmbedContents"}
-    assert all(key == "secret" for _, key in calls)
+    # The key must travel in a header, never in the URL (and thus never in logs).
+    assert all(header == "secret" for _, header, _ in calls)
+    assert all(query_key is None for _, _, query_key in calls)
     provider.close()
 
 

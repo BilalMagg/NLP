@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import pymupdf
 
@@ -79,6 +80,59 @@ def test_dry_run_chunks_without_embeddings_or_qdrant(tmp_path, capsys) -> None:
     assert records
     assert records[0]["doc_id"] == "guide"
     assert records[0]["citation"].startswith("Guide")
+
+
+class _FakeTime:
+    def __init__(self) -> None:
+        self.now = 0.0
+        self.sleeps: list[float] = []
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+
+class _FakeProvider:
+    def __init__(self) -> None:
+        self.batches: list[list[str]] = []
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        self.batches.append(list(texts))
+        return [[float(index)] for index in range(len(texts))]
+
+
+def test_embed_chunks_respects_requests_per_minute(monkeypatch) -> None:
+    fake_time = _FakeTime()
+    monkeypatch.setattr(ingest, "time", fake_time)
+    provider = _FakeProvider()
+    chunks = [SimpleNamespace(embed_text=f"text {index}") for index in range(4)]
+
+    vectors = ingest._embed_chunks(
+        provider,
+        chunks,
+        batch_size=2,
+        label="test",
+        requests_per_minute=60,
+    )
+
+    assert len(vectors) == 4
+    assert provider.batches == [["text 0", "text 1"], ["text 2", "text 3"]]
+    # Two items at 60/minute => one second of pacing per item.
+    assert fake_time.sleeps == [2.0]
+
+
+def test_embed_chunks_without_limit_does_not_sleep(monkeypatch) -> None:
+    fake_time = _FakeTime()
+    monkeypatch.setattr(ingest, "time", fake_time)
+    provider = _FakeProvider()
+    chunks = [SimpleNamespace(embed_text=f"text {index}") for index in range(4)]
+
+    ingest._embed_chunks(provider, chunks, batch_size=2, label="test")
+
+    assert fake_time.sleeps == []
 
 
 def test_unknown_doc_id_returns_error(tmp_path) -> None:

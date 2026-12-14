@@ -71,6 +71,9 @@ class Settings(BaseSettings):
     chunk_overlap: int = Field(default=200, ge=0)
     min_chunk_size: int = Field(default=120, ge=0)
     embed_batch_size: int = Field(default=16, ge=1, le=256)
+    # 0 disables throttling (local providers).  Gemini's free tier allows
+    # roughly 100 embedding requests/minute, so .env.example sets 90.
+    embed_requests_per_minute: int = Field(default=0, ge=0)
     embed_max_retries: int = Field(default=5, ge=0, le=20)
     request_timeout: float = Field(default=120.0, gt=0)
 

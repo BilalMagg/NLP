@@ -22,7 +22,7 @@ recherche hybride.
 | Fusion hybride RRF côté Qdrant | ✅ |
 | Manifeste du corpus avec URL, licence et SHA256 | ✅ |
 | Mode `APP_ENV=sovereign` qui refuse tout provider cloud | ✅ |
-| Tests unitaires et d'intégration (Qdrant en mémoire) | ✅ 71 tests |
+| Tests unitaires et d'intégration (Qdrant en mémoire) | ✅ 73 tests |
 | Endpoint RAG / LLM / LangGraph | ⏳ Sprint 2 |
 
 ### Architecture
@@ -57,7 +57,7 @@ cd assistant-secours-ia
 make env                 # crée .env à partir de .env.example
 # éditez .env et renseignez GEMINI_API_KEY=...
 make install             # .venv + dépendances de dev
-make test                # 71 tests, sans réseau ni Docker
+make test                # 73 tests, sans réseau ni Docker
 make corpus-check        # vérifie les PDFs et leurs SHA256
 make ingest-dry          # extraction + découpage, sans embeddings
 ```
@@ -96,6 +96,20 @@ Tout se configure dans `.env` :
 Groq ne fournit **pas** d'API d'embeddings ; il est réservé au LLM du Sprint 2.
 Après un changement de provider/modèle, relancez l'ingestion avec
 `make ingest-recreate` (les dimensions et les vecteurs changent).
+
+### Quota Gemini et limitation de débit
+
+Le tier gratuit de Gemini compte **chaque chunk** comme une requête
+d'embedding (≈100 requêtes/minute et ≈1 000/jour pour `gemini-embedding-001`).
+`EMBED_REQUESTS_PER_MINUTE=90` espace automatiquement les appels pour éviter
+les erreurs `429`. L'ingestion complète (~2 943 chunks) prend donc ~35 minutes
+et peut nécessiter plusieurs jours sur le tier gratuit ; un paiement à l'usage
+ou le mode souverain (`bge-m3`) supprime cette limite.
+
+La clé Gemini est envoyée dans l'en-tête `x-goog-api-key`, jamais dans l'URL,
+et les logs HTTP détaillés (`httpx`/`httpcore`) sont désactivés au niveau INFO
+pour ne pas exposer de secret. Si une clé a pu apparaître dans un terminal ou
+un log, révoquez-la dans Google AI Studio et créez-en une nouvelle.
 
 ---
 
@@ -228,7 +242,7 @@ assistant-secours-ia/
 │   ├── sparse.py            # vecteurs lexicaux FR/AR/EN
 │   ├── qdrant_store.py      # collection, upsert, filtres, fusion RRF
 │   ├── embeddings/          # gemini, ollama, huggingface, openai_compatible
-│   └── tests/               # 71 tests (dont Qdrant en mémoire)
+│   └── tests/               # 73 tests (dont Qdrant en mémoire)
 ├── data/protocoles/
 │   ├── manifest.json        # provenance + SHA256 (committé)
 │   └── *.pdf                # corpus (ignoré par Git)
@@ -248,6 +262,8 @@ assistant-secours-ia/
 
 - `.env` et `.env.*` sont ignorés ; seul `.env.example` est committé.
 - Les secrets ne sont jamais loggés ni renvoyés par l'API.
+- La clé Gemini voyage dans l'en-tête `x-goog-api-key` (jamais dans l'URL), et
+  les logs `httpx`/`httpcore` sont réduits à `WARNING` dans les CLIs.
 - Qdrant, l'API et Ollama sont publiés uniquement sur `127.0.0.1`.
 - Qdrant et l'API communiquent sur un réseau bridge Docker dédié (`secours`).
 - `APP_ENV=sovereign` interdit les providers cloud côté code, en plus de la

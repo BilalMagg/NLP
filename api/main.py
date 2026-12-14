@@ -23,6 +23,10 @@ from qdrant_store import (
 
 logger = logging.getLogger("api")
 
+# Provider calls may carry credentials; keep HTTP client logs quiet.
+for _noisy in ("httpx", "httpcore"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
+
 settings: Settings = get_settings()
 
 app = FastAPI(

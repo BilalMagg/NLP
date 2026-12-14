@@ -48,6 +48,11 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
     def _model_name(self) -> str:
         return self.model if self.model.startswith("models/") else f"models/{self.model}"
 
+    def _auth_headers(self) -> dict[str, str]:
+        """Send the key as a header so it never appears in request URLs/logs."""
+
+        return {"x-goog-api-key": self.api_key}
+
     def _embedding_request(self, text: str, task_type: str) -> dict[str, Any]:
         request: dict[str, Any] = {
             "model": self._model_name(),
@@ -93,7 +98,7 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
             data = self._request_json(
                 "POST",
                 url,
-                params={"key": self.api_key},
+                headers=self._auth_headers(),
                 json=payload,
             )
             vectors.extend(self._parse_embeddings(data, len(batch)))
@@ -105,7 +110,7 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
         data = self._request_json(
             "POST",
             url,
-            params={"key": self.api_key},
+            headers=self._auth_headers(),
             json=payload,
         )
         vectors = self._parse_embeddings(data, 1)

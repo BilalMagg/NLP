@@ -19,6 +19,7 @@ import argparse
 import json
 import logging
 import sys
+import time
 from pathlib import Path
 from typing import Iterable, Sequence
 
@@ -121,6 +122,10 @@ def _configure_logging(level: str) -> None:
         format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
         datefmt="%H:%M:%S",
     )
+    # Never log outbound request URLs/headers at INFO: they may contain
+    # provider credentials or private endpoints.
+    for noisy in ("httpx", "httpcore"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
 
 
 def _utf8_stdout() -> None:
@@ -192,12 +197,24 @@ def _embed_chunks(
     chunks: Sequence[Chunk],
     batch_size: int,
     label: str,
+    requests_per_minute: int = 0,
 ) -> list[list[float]]:
     vectors: list[list[float]] = []
     total = len(chunks)
+    started = time.monotonic()
+    sent = 0
     for start in range(0, total, batch_size):
+        # Pace the *content items* sent to the provider.  Gemini counts each
+        # item inside batchEmbedContents against its free-tier request quota.
+        if requests_per_minute > 0 and sent:
+            target_elapsed = sent * 60.0 / requests_per_minute
+            delay = target_elapsed - (time.monotonic() - started)
+            if delay > 0:
+                logger.debug("  rate limit: sleeping %.1fs", delay)
+                time.sleep(delay)
         batch = chunks[start : start + batch_size]
         vectors.extend(provider.embed_documents([chunk.embed_text for chunk in batch]))
+        sent += len(batch)
         done = min(start + len(batch), total)
         logger.info("  embedded %s/%s chunks (%s)", done, total, label)
     return vectors
@@ -315,6 +332,11 @@ def _run(args: argparse.Namespace, settings: Settings) -> IngestionSummary:
             return summary
 
         assert provider is not None and client is not None and dimension is not None
+        if settings.embed_requests_per_minute:
+            logger.info(
+                "Embedding rate limit: %d request(s)/minute",
+                settings.embed_requests_per_minute,
+            )
         for document_chunks in prepared:
             chunks = document_chunks.chunks
             if not chunks:
@@ -328,6 +350,7 @@ def _run(args: argparse.Namespace, settings: Settings) -> IngestionSummary:
                 chunks,
                 settings.embed_batch_size,
                 document_chunks.document.doc_id,
+                requests_per_minute=settings.embed_requests_per_minute,
             )
             if not args.append:
                 delete_document(client, collection, document_chunks.document.doc_id)
