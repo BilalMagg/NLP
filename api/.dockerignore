@@ -1,0 +1,12 @@
+# Keep the runtime image small: tests, caches and local tooling stay on the host.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+tests/
+*.md
+.env
+.env.*

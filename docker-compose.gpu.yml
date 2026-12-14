@@ -1,0 +1,15 @@
+# Optional NVIDIA GPU acceleration for Ollama (bge-m3 / llama3.1).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.sovereign.yml \
+#     -f docker-compose.gpu.yml --profile local up -d --build
+#
+# Requires the NVIDIA driver + NVIDIA Container Toolkit.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

@@ -1,0 +1,31 @@
+# ---------------------------------------------------------------------------
+# Sovereign override: no cloud egress for documents or embeddings.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.sovereign.yml \
+#     --profile local up -d --build
+#
+# The API/ingestion code enforces APP_ENV=sovereign and rejects Gemini/Hugging
+# Face providers.  Embeddings are produced locally by bge-m3 through Ollama.
+# ---------------------------------------------------------------------------
+services:
+  api:
+    environment:
+      APP_ENV: sovereign
+      EMBEDDING_PROVIDER: ollama
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: bge-m3
+      OLLAMA_DIM: "1024"
+    depends_on:
+      ollama:
+        condition: service_started
+
+  ingest:
+    environment:
+      APP_ENV: sovereign
+      EMBEDDING_PROVIDER: ollama
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: bge-m3
+      OLLAMA_DIM: "1024"
+    depends_on:
+      ollama:
+        condition: service_started

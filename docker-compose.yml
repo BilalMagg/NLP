@@ -1,0 +1,103 @@
+# ---------------------------------------------------------------------------
+# Assistant Secours IA — Sprint 1 infrastructure
+#
+#   qdrant   : vector database (dense + sparse named vectors, REST + gRPC)
+#   api      : FastAPI health/readiness service
+#   ingest   : one-shot ingestion CLI (profile "tools")
+#   ollama   : optional local embeddings/LLM (profile "local")
+#
+# Only loopback ports are published: the services talk over the private
+# "secours" bridge network, and the host exposes 127.0.0.1:8000 / :6333 only.
+# Use docker-compose.sovereign.yml for the fully local stack (Ollama/bge-m3).
+# ---------------------------------------------------------------------------
+name: assistant-secours-ia
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6333:6333"   # REST / dashboard
+      - "127.0.0.1:6334:6334"   # gRPC
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    networks:
+      - secours
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  api:
+    build:
+      context: ./api
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      DATA_DIR: /data/protocoles
+      MANIFEST_PATH: /data/protocoles/manifest.json
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data/protocoles:/data/protocoles:ro
+    networks:
+      - secours
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  ingest:
+    build:
+      context: ./api
+    profiles: ["tools"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      DATA_DIR: /data/protocoles
+      MANIFEST_PATH: /data/protocoles/manifest.json
+    volumes:
+      - ./data/protocoles:/data/protocoles
+    networks:
+      - secours
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    command: ["python", "ingest.py"]
+
+  ollama:
+    image: ollama/ollama:0.40.22
+    profiles: ["local"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      - secours
+
+volumes:
+  qdrant_storage:
+  ollama_models:
+
+networks:
+  secours:
+    driver: bridge

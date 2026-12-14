@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "documents": [
+    {
+      "file": "ifrc-2025-international-first-aid-guidelines.pdf",
+      "doc_id": "ifrc-2025-first-aid-guidelines",
+      "title": "International First Aid, Resuscitation and Education Guidelines 2025",
+      "organization": "IFRC Global First Aid Reference Centre",
+      "language": "en",
+      "published_year": 2025,
+      "url": "https://ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid%2C%20Resuscitation%20and%20Education%20Guidelines%202025.pdf",
+      "license": "© IFRC 2025 — public guidelines; attribution required. See source for reuse terms.",
+      "notes": "594 pages. Table-of-contents pages are detected and skipped automatically.",
+      "sha256": "eed67bdff38ca8a7628c7b01be5bcd23796601e0d85bb021dc301ec3f9ff8f1f"
+    },
+    {
+      "file": "erc-2021-first-aid-guidelines.pdf",
+      "doc_id": "erc-2021-first-aid",
+      "title": "European Resuscitation Council Guidelines 2021: First aid",
+      "organization": "European Resuscitation Council",
+      "language": "en",
+      "published_year": 2021,
+      "url": "https://cprguidelines-old.erc.edu/assets/guidelines/European-Resuscitation-Council-Guidelines-2021-Fi.pdf",
+      "license": "© European Resuscitation Council 2021 — published in Resuscitation; see source for reuse terms.",
+      "notes": "Resuscitation 161 (2021) 270-290. doi:10.1016/j.resuscitation.2021.02.013",
+      "sha256": "807ee376f1331e8412763d053527e5cace38de128cddc370202c9c939b33525e"
+    },
+    {
+      "file": "erc-2021-bls-guidelines.pdf",
+      "doc_id": "erc-2021-bls",
+      "title": "European Resuscitation Council Guidelines 2021: Basic Life Support",
+      "organization": "European Resuscitation Council",
+      "language": "en",
+      "published_year": 2021,
+      "url": "https://cprguidelines-old.erc.edu/assets/guidelines/European-Resuscitation-Council-Guidelines-2021-Ba.pdf",
+      "license": "© European Resuscitation Council 2021 — published in Resuscitation; see source for reuse terms.",
+      "notes": "Resuscitation 161 (2021) 98-114. doi:10.1016/j.resuscitation.2021.02.009",
+      "sha256": "93553ffa7206a487ac7b5633131bf64328226c418a39162b71ea77eae03b0391"
+    },
+    {
+      "file": "morocco-2005-gestes-elementaires-survie.pdf",
+      "doc_id": "morocco-2005-ges",
+      "title": "Le secourisme et les gestes élémentaires de survie",
+      "organization": "Royaume du Maroc — Ministère de la Santé",
+      "language": "fr",
+      "published_year": 2005,
+      "url": "https://sante.gov.ma/Publications/Guides-Manuels/Documents/GES-%20site%20MS.pdf",
+      "license": "© Royaume du Maroc, Ministère de la Santé — document public à usage pédagogique.",
+      "notes": "Auteur : Houcine KHALDI. Dépôt légal 2005/0387, ISBN 9981-813-47-8.",
+      "sha256": "1f1ae694ad25124f16235b41ef60b6094d819e9012b3f782767daf08756c2e4e"
+    },
+    {
+      "file": "icrc-2008-premiers-secours-conflit-fr.pdf",
+      "doc_id": "icrc-2008-first-aid-conflict-fr",
+      "title": "Les premiers secours dans le contexte d’un conflit armé ou d’autres situations de violence",
+      "organization": "Comité international de la Croix-Rouge (CICR)",
+      "language": "fr",
+      "published_year": 2008,
+      "url": "https://www.icrc.org/sites/default/files/external/doc/fr/assets/files/other/icrc_001_0870.pdf",
+      "license": "© CICR, avril 2008 — voir les conditions d'utilisation de la source.",
+      "notes": "286 pages. Manuel de référence CICR (réf. 0870).",
+      "sha256": "b7a3434f29dd08674ff7a267e6d06628df9e090606f1fb46e3a93568a13d4d34"
+    },
+    {
+      "file": "crm-2008-guide-reference-premiers-secours-ar.pdf",
+      "doc_id": "crm-2008-reference-guide-ar",
+      "title": "دليل مرجعي للإسعافات الأولية خاص بالهلال الأحمر المغربي",
+      "organization": "الهلال الأحمر المغربي (Croissant-Rouge marocain)",
+      "language": "ar",
+      "published_year": 2008,
+      "url": "https://www.fichier-pdf.fr/2012/05/20/fichier-sans-nom/fichier-sans-nom.pdf",
+      "license": "© Croissant-Rouge marocain — document public à usage pédagogique ; droits à vérifier avant diffusion.",
+      "notes": "204 pages. Texte arabe en formes de présentation ; normalisation NFKC et repli des variantes appliqués à l'extraction.",
+      "sha256": "bc41b9256b9893a3ac852a60bcc135b472bc2189a9475027e543c4472c183bb5"
+    }
+  ]
+}

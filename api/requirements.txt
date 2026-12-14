@@ -1,0 +1,8 @@
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+qdrant-client==1.20.1
+pymupdf==1.26.7
+pydantic==2.14.4
+pydantic-settings==2.16.4
+httpx==0.29.0
+python-dotenv==1.2.4
